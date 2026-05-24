@@ -1,0 +1,131 @@
+<div class="container mt-4">
+  <!-- Dashboard Summary Cards -->
+  <div class="row mb-4" *ngIf="!isLoading">
+    <div class="col-md-4">
+      <div class="card border-left-primary shadow h-100 py-2">
+        <div class="card-body">
+          <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Investido</div>
+          <div class="h5 mb-0 font-weight-bold text-gray-800">{{ summary.totalAquisicao | currency:'USD' }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card border-left-success shadow h-100 py-2">
+        <div class="card-body">
+          <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Valor de Mercado</div>
+          <div class="h5 mb-0 font-weight-bold text-gray-800">{{ summary.totalAtual | currency:'USD' }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card shadow h-100 py-2">
+        <div class="card-body">
+          <div class="text-xs font-weight-bold text-uppercase mb-1">Rentabilidade Total</div>
+          <div class="h5 mb-0 font-weight-bold" [ngClass]="getVariationClass(summary.variacaoGeral)">
+            {{ summary.variacaoGeral | number:'1.2-2' }}%
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+      <h3 class="mb-0">
+        <i class="bi bi-graph-up-arrow me-2"></i>Minha Carteira
+      </h3>
+      <div class="text-end">
+        <small class="d-block" style="font-size: 0.75rem;">
+          Última atualização: {{ lastUpdated | date:'HH:mm:ss' }}
+        </small>
+        <button class="btn btn-sm btn-light mt-1" (click)="loadData()" [disabled]="isLoading">
+          <i class="bi bi-arrow-clockwise" [class.spinner-animation]="isLoading"></i> Atualizar Agora
+        </button>
+      </div>
+    </div>
+    <div class="card-body">
+      
+      <!-- Formulário de Adição -->
+      <div class="row g-3 mb-4 p-3 bg-light rounded border">
+        <h5><i class="bi bi-plus-circle me-2"></i>Adicionar Novo Ativo</h5>
+        <div class="col-md-2">
+          <input type="text" class="form-control form-control-sm" placeholder="Ticker (ex: NVDA)" [(ngModel)]="newStock.ticker">
+        </div>
+        <div class="col-md-3">
+          <input type="text" class="form-control form-control-sm" placeholder="Empresa" [(ngModel)]="newStock.empresa">
+        </div>
+        <div class="col-md-2">
+          <input type="number" class="form-control form-control-sm" placeholder="Quant." [(ngModel)]="newStock.quantidade">
+        </div>
+        <div class="col-md-2">
+          <input type="number" class="form-control form-control-sm" placeholder="Preço Compra" [(ngModel)]="newStock.precoCompra">
+        </div>
+        <div class="col-md-2">
+          <input type="date" class="form-control form-control-sm" [(ngModel)]="newStock.dataCompra">
+        </div>
+        <div class="col-md-1">
+          <button class="btn btn-primary btn-sm w-100" (click)="addStock()">OK</button>
+        </div>
+      </div>
+
+      <div *ngIf="isLoading" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="mt-2">A carregar dados do mercado...</p>
+      </div>
+
+      <!-- Tabela de Ações -->
+      <div class="table-responsive" *ngIf="!isLoading">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Ticker</th>
+              <th>Empresa</th>
+              <th>QT</th>
+              <th>PU Compra</th>
+              <th class="bg-blue-light text-center">Total Compra</th>
+              <th>Cotação</th>
+              <th class="bg-green-light text-center">Valor Atual</th>
+              <th>Variação</th>
+              <th class="text-center">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let s of stocks; trackBy: trackByTicker">
+              <td class="fw-bold">{{ s.ticker }}</td>
+              <td>{{ s.empresa }}</td>
+              <td>{{ s.quantidade }}</td>
+              <td>{{ s.precoCompra | currency:'USD' }}</td>
+              <td class="fw-bold text-primary bg-blue-light text-end">{{ s.totalCompra | currency:'USD' }}</td>
+              <td>{{ s.precoAtual | currency:'USD' }}</td>
+              <td class="fw-bold text-success bg-green-light text-end">{{ s.valorAtual | currency:'USD' }}</td> 
+              <td class="fw-bold text-center">
+                <ng-container *ngIf="s.precoAtual && s.precoAtual > 0; else errorPrice">
+                  <span [ngClass]="getVariationClass(s.variacao)">
+                    <i *ngIf="s.variacao && s.variacao > 0" class="bi bi-caret-up-fill"></i>
+                    <i *ngIf="s.variacao && s.variacao < 0" class="bi bi-caret-down-fill"></i>
+                    {{ s.variacao | number:'1.2-2' }}%
+                  </span>
+                </ng-container>
+                <ng-template #errorPrice><span class="text-muted">N/A</span></ng-template>
+              </td>
+              <td class="text-center">
+                <button class="btn btn-outline-danger btn-sm border-0" (click)="removeStock(s.ticker)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot class="table-dark">
+            <tr>
+              <td colspan="4" class="text-end text-uppercase">Total da Carteira:</td>
+              <td class="text-end">{{ summary.totalAquisicao | currency:'USD' }}</td>
+              <td></td>
+              <td class="text-end">{{ summary.totalAtual | currency:'USD' }}</td>
+              <td class="text-center" [ngClass]="getVariationClass(summary.variacaoGeral)">{{ summary.variacaoGeral | number:'1.2-2' }}%</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

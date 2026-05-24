@@ -1,0 +1,32 @@
+.bg-blue-light {
+  background-color: rgba(13, 110, 253, 0.05) !important;
+}
+
+.bg-green-light {
+  background-color: rgba(25, 135, 84, 0.05) !important;
+}
+
+.border-left-primary {
+  border-left: 0.25rem solid #0d6efd !important;
+}
+
+.border-left-success {
+  border-left: 0.25rem solid #198754 !important;
+}
+
+.text-xs { font-size: .7rem; }
+
+th { 
+  font-size: 0.85rem; 
+  text-transform: uppercase; 
+}
+
+.spinner-animation {
+  display: inline-block;
+  animation: rotation 2s infinite linear;
+}
+
+@keyframes rotation {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(359deg); }
+}
